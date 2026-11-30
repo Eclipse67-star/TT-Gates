@@ -22,8 +22,8 @@ module tt_um_example (
     wire b = ui_in [1];
     wire y = uo_out [0];
     wire x = uo_out [1];
-    assign y = ~(a & b)
-    assign x = a & b
+    assign y = ~(a & b);
+    assign x = a & b;
     assign uo_out [7:2] = 0;
   assign uio_out = 0;
   assign uio_oe  = 0;
