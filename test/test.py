@@ -11,10 +11,10 @@ async def test_project(dut):
     dut._log.info("Start")
 
     # Set the clock period to 10 us (100 KHz)
-    clock = Clock(dut.clk, 10, unit="us")
+    clock = Clock(dut.clk, 10, units="us")
     cocotb.start_soon(clock.start())
 
-    # Reset sequence (standard for Tiny Tapeout template)
+    # Reset sequence
     dut._log.info("Reset")
     dut.ena.value = 1
     dut.ui_in.value = 0
@@ -23,23 +23,31 @@ async def test_project(dut):
     await ClockCycles(dut.clk, 10)
     dut.rst_n.value = 1
 
-    dut._log.info("Testing all 256 combinations of 4-bit addition (a + b)")
+    dut._log.info("Testing NAND (uo_out[0]) and AND (uo_out[1])")
 
-    # Exhaustively test all values of a (0..15) and b (0..15)
-    for a in range(16):
-        for b in range(16):
-            # Pack 'b' into upper nibble [7:4] and 'a' into lower nibble [3:0]
-            dut.ui_in.value = (b << 4) | a
+    # Test vectors: (a, b, expected_y_nand, expected_x_and)
+    test_vectors = [
+        (0, 0, 1, 0),
+        (0, 1, 1, 0),
+        (1, 0, 1, 0),
+        (1, 1, 0, 1),
+    ]
 
-            # Wait 1 clock cycle for signals to propagate (works for both RTL and gate-level sims)
-            await ClockCycles(dut.clk, 1)
+    for a, b, exp_y, exp_x in test_vectors:
+        # Drive a on ui_in[0] and b on ui_in[1]
+        dut.ui_in.value = (b << 1) | a
 
-            expected = a + b
-            actual = int(dut.uo_out.value)
+        # Wait 1 clock cycle for signals to settle (works in RTL & Gate-Level)
+        await ClockCycles(dut.clk, 1)
 
-            assert actual == expected, (
-                f"Mismatch for a={a}, b={b}: expected {expected} ({expected:#04x}), "
-                f"got {actual} ({actual:#04x})"
-            )
+        uo_val = int(dut.uo_out.value)
+        actual_y = uo_val & 1          # uo_out[0] -> NAND
+        actual_x = (uo_val >> 1) & 1   # uo_out[1] -> AND
 
-    dut._log.info("All 256 test cases passed!")
+        dut._log.info(f"a={a}, b={b} -> uo_out[0](NAND)={actual_y}, uo_out[1](AND)={actual_x}")
+
+        assert actual_y == exp_y, f"NAND mismatch for a={a}, b={b}: expected {exp_y}, got {actual_y}"
+        assert actual_x == exp_x, f"AND mismatch for a={a}, b={b}: expected {exp_x}, got {actual_x}"
+        assert (uo_val & 0b11111100) == 0, f"Unused uo_out[7:2] pins are not 0: {bin(uo_val)}"
+
+    dut._log.info("All test vectors passed!")
