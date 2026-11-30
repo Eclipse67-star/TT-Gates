@@ -14,7 +14,7 @@ async def test_project(dut):
     clock = Clock(dut.clk, 10, unit="us")
     cocotb.start_soon(clock.start())
 
-    # Reset
+    # Reset sequence (standard for Tiny Tapeout template)
     dut._log.info("Reset")
     dut.ena.value = 1
     dut.ui_in.value = 0
@@ -23,18 +23,23 @@ async def test_project(dut):
     await ClockCycles(dut.clk, 10)
     dut.rst_n.value = 1
 
-    dut._log.info("Test project behavior")
+    dut._log.info("Testing all 256 combinations of 4-bit addition (a + b)")
 
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
+    # Exhaustively test all values of a (0..15) and b (0..15)
+    for a in range(16):
+        for b in range(16):
+            # Pack 'b' into upper nibble [7:4] and 'a' into lower nibble [3:0]
+            dut.ui_in.value = (b << 4) | a
 
-    # Wait for one clock cycle to see the output values
-    await ClockCycles(dut.clk, 1)
+            # Wait 1 clock cycle for signals to propagate (works for both RTL and gate-level sims)
+            await ClockCycles(dut.clk, 1)
 
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
+            expected = a + b
+            actual = int(dut.uo_out.value)
 
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+            assert actual == expected, (
+                f"Mismatch for a={a}, b={b}: expected {expected} ({expected:#04x}), "
+                f"got {actual} ({actual:#04x})"
+            )
+
+    dut._log.info("All 256 test cases passed!")
