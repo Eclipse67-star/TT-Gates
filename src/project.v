@@ -18,10 +18,10 @@ module tt_um_example (
 
   // All output pins must be assigned. If not used, assign to 0.
       // Example: ou_out is the sum of ui_in and uio_in
-    wire a = ui_in [1];
-    wire b = ui_in [2];
-    wire y = uo_out [1];
-    wire x = uo_out [2];
+    wire a = ui_in [0];
+    wire b = ui_in [1];
+    wire y = uo_out [0];
+    wire x = uo_out [1];
     assign y = ~(a & b)
     assign x = a & b
     assign uo_out [7:2] = 0;
