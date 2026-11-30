@@ -9,12 +9,11 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Explain how your project works
-
+This is a simple logic gates showcase.
 ## How to test
 
-Explain how to use your project
+Simply hook up some leds to the pins and drive the inputs high or low.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+Leds if they are not included in your dev board
