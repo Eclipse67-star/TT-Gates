@@ -16,19 +16,23 @@ module tt_um_example (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // All output pins must be assigned. If not used, assign to 0.
-      // Example: ou_out is the sum of ui_in and uio_in
-    wire a = ui_in [0];
-    wire b = ui_in [1];
-    wire y = uo_out [0];
-    wire x = uo_out [1];
-    assign y = ~(a & b);
-    assign x = a & b;
-    assign uo_out [7:2] = 0;
+  // Inputs
+  wire a = ui_in[0];
+  wire b = ui_in[1];
+
+  // Logic gates
+  wire y = ~(a & b);  // NAND gate
+  wire x = a & b;     // AND gate
+
+  // Outputs
+  assign uo_out[0]   = y;
+  assign uo_out[1]   = x;
+  assign uo_out[7:2] = 0;
+  
   assign uio_out = 0;
   assign uio_oe  = 0;
 
   // List all unused inputs to prevent warnings
-    wire _unused = &{ui_in [7:2], ena, clk, rst_n, uio_in, 1'b0};
+  wire _unused = &{ui_in[7:2], ena, clk, rst_n, uio_in, 1'b0};
 
 endmodule
